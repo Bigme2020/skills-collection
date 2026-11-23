@@ -5,9 +5,9 @@ description: Review changes since a fixed point (commit, branch, tag, or merge-b
 
 # Code review
 
-Review the diff between `HEAD` and a fixed point on two axes:
+Review changes from the baseline to the current working tree on two axes:
 
-- **Standards**: does the code conform to this repo's documented coding standards?
+- **Standards**: does the change follow repo rules, and does it introduce design problems?
 - **Spec**: does the code faithfully implement the originating issue / spec?
 
 The primary agent prepares the evidence, asks the user for missing information, dispatches independent reviewers, and aggregates their reports. A change can pass either axis and fail the other, so report them separately.
@@ -16,11 +16,11 @@ The primary agent prepares the evidence, asks the user for missing information, 
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+Use the user's fixed point (commit, branch, tag, etc.). For a request to review uncommitted changes alone, use `HEAD`. Otherwise ask if the fixed point is unspecified.
 
-Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
+Resolve the baseline with `git merge-base <fixed-point> HEAD`. From the repository root, use `git diff <baseline>` for tracked changes and `git ls-files --others --exclude-standard` for new files. Review each listed file as an addition. The review is empty only when both outputs are empty.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+Give each reviewer this same working tree, the diff command, the new-file list, and the commit list from `git log <baseline>..HEAD --oneline`.
 
 ### 2. Identify the spec source
 
@@ -33,27 +33,7 @@ Look for the originating spec, in this order:
 
 ### 3. Identify the standards sources
 
-Search the repo for every file that documents how code should be written. Include `CODING_STANDARDS.md` and `CONTRIBUTING.md` when they exist.
-
-On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
-
-- **The repo overrides.** A documented repo standard always wins. Where it endorses something the baseline would flag, suppress the smell.
-- **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
-
-Each smell reads *what it is* → *how to fix*. Match it against the diff:
-
-- **Mysterious Name**: a function, variable, or type whose name doesn't reveal what it does or holds. → rename it. If no honest name comes, the design's murky.
-- **Duplicated Code**: the same logic shape appears in more than one hunk or file in the change. → extract the shared shape, call it from both.
-- **Feature Envy**: a method that reaches into another object's data more than its own. → move the method onto the data it envies.
-- **Data Clumps**: the same few fields or params keep travelling together (a type wanting to be born). → bundle them into one type, pass that.
-- **Primitive Obsession**: a primitive or string standing in for a domain concept that deserves its own type. → give the concept its own small type.
-- **Repeated Switches**: the same `switch`/`if`-cascade on the same type recurs across the change. → replace with polymorphism, or one map both sites share.
-- **Shotgun Surgery**: one logical change forces scattered edits across many files in the diff. → gather what changes together into one module.
-- **Divergent Change**: one file or module is edited for several unrelated reasons. → split so each module changes for one reason.
-- **Speculative Generality**: abstraction, parameters, or hooks added for needs the spec doesn't have. → delete it. Inline it until a real need shows.
-- **Message Chains**: long `a.b().c().d()` navigation the caller shouldn't depend on. → hide the walk behind one method on the first object.
-- **Middle Man**: a class or function that mostly just delegates onward. → cut it, call the real target direct.
-- **Refused Bequest**: a subclass or implementer that ignores or overrides most of what it inherits. → drop the inheritance, use composition.
+Find the repo's coding standards, including `CODING_STANDARDS.md` and `CONTRIBUTING.md` when present. Resolve the absolute path to [codebase-design](../codebase-design/SKILL.md) relative to this skill, not the repo under review.
 
 ### 4. Dispatch independent reviewers
 
@@ -67,9 +47,10 @@ Determine tool availability from the declarations and actual call results. If di
 
 #### Standards review packet
 
-- The full diff command and commit list.
-- The standards files found in step 3 and the full smell baseline from that step.
-- Report each documented standards violation with its file or hunk and the rule it violates. For each baseline smell, name it and quote the hunk. Distinguish hard violations from judgement calls. Baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words.
+- Include the diff command, commit list, repo standards files, and absolute path to `codebase-design/SKILL.md`.
+- **Read `codebase-design/SKILL.md` on every Standards review.** Apply its core checks to the diff and follow its triggers for any references needed. If the required file cannot be read, report design coverage as incomplete.
+- Also check unclear names or domain types, duplicated logic, and abstractions for hypothetical needs. Repo rules take precedence; skip checks already enforced by tooling.
+- Report only problems introduced or worsened by the diff. For each, cite the file or hunk and explain the concrete consequence. Label it a **standards violation** only if you can cite the repo rule; otherwise label it a **design suggestion**. Report each issue once. Under 400 words.
 
 #### Spec review packet
 
@@ -81,6 +62,6 @@ If the user confirmed there is no spec in step 2, dispatch only Standards.
 
 ### 5. Aggregate
 
-Wait for every required reviewer to finish or explicitly fail. Present each report verbatim or lightly edited under `## Standards` and `## Spec`. Mark missing or failed axes as incomplete and give the reason. Mark Spec as skipped when the user confirmed there is no spec.
+Wait for every required reviewer to finish or explicitly fail. Present each report verbatim or lightly edited under `## Standards` and `## Spec`. Mark missing or failed axes or checks as incomplete and give the reason. Mark Spec as skipped when the user confirmed there is no spec.
 
 Keep findings in their original axes. End with the finding count and worst issue, if any, for each completed axis.
