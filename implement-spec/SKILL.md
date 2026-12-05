@@ -37,7 +37,7 @@ Run implementers in the background with one writer per isolated worktree. Use a 
 
 4. Use the merger subagent to integrate completed branches one at a time. Check the integrated result and dispatch newly unblocked tickets until all work is implemented.
 
-5. Once all tickets are implemented, run `code-review` on the integration branch against the recorded baseline and full spec. Dispatch fixes to `implementer` with exclusive ownership, integrate serially, and rerun affected checks; obtain independent review of fix commits.
+5. Once all tickets are implemented, run `code-review` on the integration branch against the recorded baseline and full spec, including `codebase-design` in the Standards review packet. Dispatch fixes to `implementer` with exclusive ownership, integrate serially, and rerun affected checks; obtain independent review of fix commits.
 
 6. Complete development acceptance using the integrated source and matching evidence. Resolve remaining implementation or development-check failures, and consolidate live-environment integration and physical-device verification points for the next phase. Resolve development tickets as the tracker requires, or record development acceptance when closure waits for a PR. Mark an existing draft PR ready for review.
 

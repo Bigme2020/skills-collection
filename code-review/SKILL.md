@@ -33,7 +33,7 @@ Look for the originating spec, in this order:
 
 ### 3. Identify the standards sources
 
-Find the repo's coding standards, including `CODING_STANDARDS.md` and `CONTRIBUTING.md` when present. Resolve the absolute path to [codebase-design](../codebase-design/SKILL.md) relative to this skill, not the repo under review.
+Find the repo's coding standards, including `CODING_STANDARDS.md` and `CONTRIBUTING.md` when present.
 
 ### 4. Dispatch independent reviewers
 
@@ -47,8 +47,7 @@ Determine tool availability from the declarations and actual call results. If di
 
 #### Standards review packet
 
-- Include the diff command, commit list, repo standards files, and absolute path to `codebase-design/SKILL.md`.
-- **Read `codebase-design/SKILL.md` on every Standards review.** Apply its core checks to the diff and follow its triggers for any references needed. If the required file cannot be read, report design coverage as incomplete.
+- Include the diff command, commit list, repo standards files, and any design checklist requested by the caller.
 - Also check unclear names or domain types, duplicated logic, and abstractions for hypothetical needs. Repo rules take precedence; skip checks already enforced by tooling.
 - Report only problems introduced or worsened by the diff. For each, cite the file or hunk and explain the concrete consequence. Label it a **standards violation** only if you can cite the repo rule; otherwise label it a **design suggestion**. Report each issue once. Under 400 words.
 
