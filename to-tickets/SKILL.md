@@ -1,12 +1,14 @@
 ---
 name: to-tickets
-description: Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker (edges as text in one file per ticket locally, or native blocking links on a real tracker).
+description: Break a plan, spec, or the current conversation into tracer-bullet tickets (or UI-first and Logic tickets in frontend mode) with explicit blocking edges, published to the configured tracker.
 disable-model-invocation: true
 ---
 
 # To Tickets
 
 Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
+
+**Mode selection:** When invoked in **frontend mode** (for example by `/ship-frontend`) or when the spec includes UI pages, routes, or components needing visual review before logic, read [`frontend.md`](frontend.md) before drafting tickets and apply its UI/Logic split, cross-phase rules, and ticket template. Otherwise run the base logic workflow below directly.
 
 The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 

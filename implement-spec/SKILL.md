@@ -1,12 +1,14 @@
 ---
 name: implement-spec
-description: Implement the spec and tickets produced by /to-spec and /to-tickets through development validation, review, merge-back, and cleanup.
+description: Implement the spec and tickets produced by /to-spec and /to-tickets (including UI-first frontend mode with screenshot approval) through development validation, review, merge-back, and cleanup.
 disable-model-invocation: true
 ---
 
 # Implement Spec
 
 Deliver `/to-spec` and `/to-tickets` to the **original working branch**: implement the scoped work, validate development work, review, merge back, and clean up. The integration branch and task worktrees are temporary execution spaces, not delivery destinations. If no issue tracker is configured, ask the user to run `/setup-matt-pocock-skills`.
+
+**Mode selection:** When invoked in **frontend mode** (for example by `/ship-frontend`) or when the ticket set contains `Type: UI` tickets, read [`frontend.md`](frontend.md) before starting Step 1 and apply its two-phase UI/Logic execution, screenshot approval gate, and review overrides on top of this workflow. Otherwise run the base logic workflow below directly.
 
 Development is complete when the scoped implementation and required development checks are complete, applicable user approvals are recorded, changes are merged into the delivery branch, and temporary execution resources are closed out.
 
