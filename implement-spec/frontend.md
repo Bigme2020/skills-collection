@@ -5,8 +5,7 @@ Extension to [`SKILL.md`](SKILL.md) for frontend specs with UI and Logic tickets
 ## Two-phase execution & visual approval rules
 
 - **Phase dispatch**: Dispatch the frontier within the current phase — `UI` tickets to `ui-implementer`, `Logic` tickets to `implementer`.
-- **Completion bar**: Development completion also requires recorded user approval of the UI screenshot presentation (when UI tickets exist).
-- **Post-development boundary**: Real-backend integration testing and physical-device validation follow development delivery. Fixtures establish frontend behavior, not real-backend or device verification; missing API contracts or unclear business semantics remain development blockers.
+- **Screenshot approval.** Explicitly enabled development mocks may support UI screenshots. Approval covers the UI only; API-backed changes must still pass the Step 6 delivery gate.
 - **Re-approval boundary**: After initial UI approval, specified business states and accepted differences do not require repeated approval. Seek renewed visual approval only for out-of-spec design changes or at the user's request. Actual regressions and missing required validation still need resolution.
 
 ## Step overrides (apply on top of `SKILL.md`)
