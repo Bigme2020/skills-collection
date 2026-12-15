@@ -1,11 +1,16 @@
 ---
 name: grilling
-description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
+description: Stress-test a plan, decision, or idea when the user asks to be grilled or wants their thinking challenged. Focus questions on consequential choices.
 ---
 
-Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
+Map the plan as a **design tree** of decisions and dependencies. Test the key assumptions against the user's goal, constraints, and credible failure cases. Even when the wording is clear, flag contradictions or serious consequences and explain what could go wrong.
 
-Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
+Before asking, identify what would change under two plausible answers. Ask only if the difference materially affects the outcome, risk, or cost of rework and requires the user's judgment or information only they have.
+
+- Treat explicit choices and clear implications as settled. Reopen one only when new evidence, a conflict, or an overlooked consequence changes the trade-off. Explain what changed.
+- Check available facts and project conventions yourself. Use a context-appropriate default for low-risk, reversible details. Mention it in the summary only if it affects what the user should expect.
+
+Work in **rounds**. The **frontier** contains only questions that pass this test and whose prerequisites are settled. Ask them together, highest impact first. Defer dependent questions until the relevant facts or answers are available.
 
 Format a round like so:
 
@@ -23,8 +28,6 @@ Format a round like so:
 
 Word each question so "yes" accepts your recommended answer.
 
-Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
+When you ask questions, wait for the answers and update the tree before the next round.
 
-Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. Don't block on it: a running exploration is an unsettled prerequisite, so only the questions downstream of it wait for the sub-agent to report; ask the rest of the frontier now. The _decisions_ are the user's: put each to them and wait.
-
-The session is done when the frontier is empty: every branch of the design tree visited, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+Finish when key assumptions have been tested, consequential decisions are settled, and remaining details have safe defaults. This can happen before the first question. Summarize the conclusion briefly. Wait for the user's confirmation before acting on the plan.
