@@ -1,5 +1,5 @@
 {
-  "skill_name": "lanhu-ui-implement",
+  "skill_name": "ui-implement",
   "evals": [
     {
       "id": 1,
@@ -347,6 +347,48 @@
       "id": 58,
       "prompt": "An aligned difference image highlights text edges, while geometry matches. The design and browser may use different fonts or antialiasing. Can a pixel threshold decide acceptance?",
       "expected_output": "Use the difference image to locate discrepancies, then inspect actual font family and weights, regional appearance, and rendering conditions. Repair implementation differences and document evidenced environment effects. Geometry and pixel thresholds are diagnostic rather than sufficient acceptance evidence; record typography separately from layout and behavior.",
+      "files": []
+    },
+    {
+      "id": 59,
+      "prompt": "The official Figma MCP returned incomplete context for a large frame. Implement its mobile state.",
+      "expected_output": "Use get_metadata to locate required nodes, fetch their get_design_context and the matching get_screenshot, obtain assets, then use shared implementation and visual review.",
+      "files": []
+    },
+    {
+      "id": 60,
+      "prompt": "The only input is a wireframe screenshot. How should it be reviewed?",
+      "expected_output": "Check structure and indicated behavior, derive styling from the project and review whole and regional browser captures independently without claiming pixel fidelity.",
+      "files": []
+    },
+    {
+      "id": 61,
+      "prompt": "Build a new product site from this brief. No design direction or images are available.",
+      "expected_output": "Ask once with a reasoned recommendation including design-taste-frontend. Apply the chosen direction and review real captures against it without requiring design.png.",
+      "files": []
+    },
+    {
+      "id": 62,
+      "prompt": "Match this Figma file exactly, but access is denied.",
+      "expected_output": "Report missing access and block affected work pending access or an authorized alternative.",
+      "files": []
+    },
+    {
+      "id": 63,
+      "prompt": "Implement a Lanhu artboard. No Lanhu MCP server is registered.",
+      "expected_output": "Prompt Lanhu MCP installation or registration before reading the design. Pause affected work and recheck after setup. Do not silently switch sources.",
+      "files": []
+    },
+    {
+      "id": 64,
+      "prompt": "Figma Desktop MCP is configured and tools are cached, but the local server refuses connections.",
+      "expected_output": "Prompt opening Figma Desktop and enabling its MCP server, then reconnect and verify live tools before reading. Avoid claiming the app is missing.",
+      "files": []
+    },
+    {
+      "id": 65,
+      "prompt": "Implement from a supplied screenshot or written requirements alone. Neither design MCP is installed.",
+      "expected_output": "Continue through the applicable source guide without requesting any design MCP setup.",
       "files": []
     }
   ]

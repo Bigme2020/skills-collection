@@ -9,7 +9,7 @@ The calling agent establishes scope, dispatches one independent read-only review
 
 ## 1. Establish scope
 
-Identify the baseline and reviewed source revision, including working-tree changes. Locate applicable project instructions, UI requirements, and existing check and visual evidence. For visual acceptance, include original design/assets, resolved contracts and exclusions, and version-matched whole-page and regional captures.
+Identify the baseline and reviewed source revision, including working-tree changes. Locate applicable project instructions, UI requirements, and existing check and visual evidence. For visual acceptance, include the agreed design direction, resolved contracts and exclusions, version-matched whole-page and regional captures, and any applicable original designs and assets.
 
 ## 2. Review independently
 
@@ -18,7 +18,7 @@ Use the configured `reviewer` agent with a fresh context. Provide the scope, sou
 - Project fit: supported environments, component contracts, and conventions.
 - Correctness: structure, styles, assets, and presentation behavior.
 - Impact: unintended effects on shared code and existing consumers.
-- Design fidelity, when in scope: compare original design and rendered whole-page/regional evidence against the supplied acceptance contract, including content, layout, typography, assets, and boundaries.
+- Visual acceptance, when in scope: assess whole-page and regional captures against the agreed requirements and project conventions. Compare matching original designs for fidelity where available. For wireframes, judge structure and specified behavior. Check content, layout, typography, assets and boundaries in every case.
 
 The reviewer reuses applicable evidence and investigates concrete uncertainties. Findings identify actionable defects with a source location or visual region, triggering condition, consequence, and supporting design requirement or technical basis. Its task is read-only review, not dispatching further reviews.
 

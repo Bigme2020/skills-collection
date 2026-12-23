@@ -1,12 +1,12 @@
 ---
 interface:
-  display_name: "Lanhu UI Implement"
+  display_name: "UI Implement"
   short_description: "Design fidelity with whole-page and regional acceptance"
   icon_small: "./assets/playwright-small.svg"
   icon_large: "./assets/playwright.png"
   default_prompt: >-
-    Use $lanhu-ui-implement to implement a browser page and selected
-    artboard variants from current Lanhu evidence. Resolve design choices,
+    Use $ui-implement to implement a browser page and selected variants
+    from Lanhu, Figma, screenshots or written requirements. Resolve design choices,
     compare whole-page and regional views, and repair confirmed differences
     through verified acceptance. Select checks by change scope and reuse
     valid evidence for handoff.

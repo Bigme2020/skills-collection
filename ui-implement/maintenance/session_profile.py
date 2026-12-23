@@ -19,8 +19,9 @@ def classify(call):
     if name == 'subagent':
         action = args.get('action', 'resume' if args.get('resume') else 'start')
         return 'review' if args.get('agent') == 'reviewer' else 'agent-' + action
-    if 'lanhu' in name or 'lanhu' in str(args.get('tool', '')):
-        return 'lanhu'
+    for source in ('lanhu', 'figma'):
+        if source in name or source in str(args.get('tool', '')):
+            return source
     if name == 'read' and re.search(r'\.(png|jpe?g|webp)$', args.get('path', ''), re.I):
         return 'image'
     if re.search(r'playwright-cli|ui-evidence\.mjs|run-code|capture-ui\.mjs', cmd):
@@ -65,7 +66,7 @@ def profile(path, timeline=False):
             for c in calls:
                 tag = classify(c)
                 results[c['id']] = tag
-                if tag in ('image', 'read', 'browser', 'checks', 'lanhu'):
+                if tag in ('image', 'read', 'browser', 'checks', 'lanhu', 'figma'):
                     key = json.dumps([c['name'], c['arguments']], sort_keys=True)
                     if key in seen:
                         counts['repeat-' + tag] += 1

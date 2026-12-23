@@ -27,19 +27,23 @@ def sheets(plan, output):
             raise ValueError(f'Invalid or duplicate id: {name}')
         names.add(name)
         images, sources = [], []
-        for path in [target['design'], *target['renders']]:
+        if not target['renders']:
+            raise ValueError(f'{name}: missing render')
+        paths = list(target['renders'])
+        if 'design' in target:
+            paths.insert(0, target['design'])
+        for path in paths:
             data = (plan.parent / path).read_bytes()
             sources.append({'path': path, 'sha256': hashlib.sha256(data).hexdigest()})
             images.append(Image.open(io.BytesIO(data)).convert('RGBA'))
-        if len(images) < 2:
-            raise ValueError(f'{name}: missing render')
-        design = images[0]
-        width, height = images[1].size
-        if 'designWidth' in config or 'designWidth' in target:
-            w = target.get('designWidth', config.get('designWidth'))
-            design = design.resize((w, round(design.height * w / design.width)), Image.Resampling.LANCZOS)
-        box = target.get('designBox', config.get('designBox'))
-        images[0] = crop(design, box) if box is not None else design
+        width, height = images[-1].size
+        if 'design' in target:
+            design = images[0]
+            if 'designWidth' in config or 'designWidth' in target:
+                w = target.get('designWidth', config.get('designWidth'))
+                design = design.resize((w, round(design.height * w / design.width)), Image.Resampling.LANCZOS)
+            box = target.get('designBox', config.get('designBox'))
+            images[0] = crop(design, box) if box is not None else design
         if any(im.size != (width, height) for im in images):
             raise ValueError(f'{name}: verify scale and crop, got {[im.size for im in images]}')
         files = []

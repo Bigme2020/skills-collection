@@ -1,0 +1,5 @@
+# No visual reference
+
+Use this path when the task has no required visual source. Honor an explicit direction or delegated choice immediately. Otherwise inspect existing pages, components and constraints, then ask one question with a recommendation and a reason. Offer `design-taste-frontend` for original design, matching the existing UI, a user-specified direction or supplying a reference. Favor original design for a new site and continuity for an established product. When delegated by an agent, relay unresolved choices to the parent and wait for the decision before implementing.
+
+If a reference arrives, return to source selection. For original design, read and apply `design-taste-frontend` within this workflow, including its applicable checks. Record the chosen direction, hierarchy, styling, responsive behavior and states in the page contract. Review browser captures against those decisions, business requirements and project conventions. The first render is evidence of implementation only.

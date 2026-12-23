@@ -1,6 +1,6 @@
 # Page and artboard contract
 
-Read in Step 1. Draft from the request and project rules, leaving design-dependent fields pending; resolve them from current Lanhu evidence in Step 2 rather than guessing or asking for information Lanhu can supply. Record intended conditions here and verify actual conditions at capture time.
+Read in Step 1. Draft from the request and project rules, leaving design-dependent fields pending; resolve them from the selected sources in Step 2 before asking for missing information. Record intended conditions here and verify actual conditions at capture time.
 
 ## Capture contract
 
@@ -10,7 +10,7 @@ For every artboard, establish:
 
 - Entry and reproducible variant/business data; real device mode, including in-app/out-of-app state.
 - Browser/version, viewport CSS dimensions, DPR, and zoom.
-- Original design dimensions, project unit conversion, uniform screenshot scale, crop, page range, and included whitespace.
+- For image comparisons, record original design dimensions, project unit conversion, uniform screenshot scale, crop, page range, and included whitespace.
 - Scroll position, font/image readiness, and animation state.
 
 Use the appropriate real device context through `playwright-cli`, apply any project device switch, then refresh and await fonts, images, and stable state before capture. Screen dimensions alone do not establish device mode.
@@ -35,7 +35,7 @@ Mark these choices as annotated, inferred from the current composition, or unres
 
 Distinguish page shell, scroller, and inner cards; specify content-driven, fill, or fixed height from their own relationships, not total artboard height. For mixed content/states, identify intentional differences and matching edges, baselines, inner images, gaps, and badge anchors rather than assuming equal height. Name diagnostic representatives for baseline-first inspection without reducing variant coverage. Absolute positioning alone does not establish overlap.
 
-Keep observed geometry, check results, and repair history in checkpoint evidence, not duplicated contracts. Record requirements and relationships rather than enumerating design nodes/CSS properties or recreating Lanhu output. Acceptance stays independent per artboard; shared-condition changes invalidate affected evidence under the main validity rule.
+Keep observed geometry, check results, and repair history in checkpoint evidence, not duplicated contracts. Record requirements and relationships rather than enumerating design nodes/CSS properties or recreating source output. Acceptance stays independent per artboard; shared-condition changes invalidate affected evidence under the main validity rule.
 
 ## Authorized exclusions
 

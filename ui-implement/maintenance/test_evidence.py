@@ -29,6 +29,22 @@ class EvidenceTests(unittest.TestCase):
             self.assertEqual(result['assistantGaps'], 6)
             self.assertEqual(result['afterFirstReview'], {'response': 1})
 
+    def test_render_only_regions_ignore_design_mapping(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            Image.new('RGB', (4, 6)).save(root / 'page.png')
+            plan = root / 'plan.json'
+            target = {'id': 'page', 'renders': ['page.png'], 'regions': [[1, 2, 4, 6]]}
+            plan.write_text(json.dumps({'designWidth': 2, 'targets': [target]}))
+            result = sheets(plan, root / 'out')
+            self.assertEqual(len(result['targets'][0]['columns']), 1)
+            with Image.open(root / 'out/page.1.png') as image:
+                self.assertEqual(image.size, (3, 4))
+            target['renders'] = []
+            plan.write_text(json.dumps({'targets': [target]}))
+            with self.assertRaisesRegex(ValueError, 'missing render'):
+                sheets(plan, root / 'empty')
+
     def test_all_columns_survive_crop(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

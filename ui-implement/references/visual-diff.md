@@ -2,6 +2,10 @@
 
 Read before the first capture. Use the finalized [page contract](./page-contract.md), the main skill's evidence-validity rule, and one shared checkpoint throughout.
 
+## Comparison scope
+
+Apply all image matching, scale, crop and original-file requirements below only to regions with corresponding visual evidence. For wireframes check the indicated structure and behavior. For text-only targets review the actual whole page and regional captures against the agreed direction, requirements and project conventions. Record the basis and any fidelity limits. Keep the same pressure checks, repair process and independent review for every target.
+
 ## Repair and stopping rules
 
 Repair confirmed implementation differences until required coverage is complete, fixes are verified, and remaining differences are evidenced rendering-environment effects or explicitly accepted deviations. Consider cumulative effects across typography, spacing, and alignment as well as individual discrepancies. Normal-size views establish perceived impact; magnification helps diagnose causes.
@@ -12,7 +16,7 @@ Stop as incomplete when missing evidence/resources, environment failure, unresol
 
 ## Capture valid evidence
 
-Use one task-specific OS temporary directory containing `visual-loop-state.json` and per-artboard `design.png`, `current.png`, and optional `previous.png`. Keep each artboard's images, contract, and verdict separate under the shared repair history.
+Use one task-specific OS temporary directory containing `visual-loop-state.json` and per-artboard `current.png`, `design.png` when supplied, and optional `previous.png`. Keep each artboard's images, contract, and verdict separate under the shared repair history.
 
 Before every capture, verify the page contract's actual conditions and readiness, applying its distinct artboard-mapping and pressure-scenario rules.
 

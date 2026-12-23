@@ -222,7 +222,7 @@ With Python 3 and Pillow already available, use `python3 <skill-dir>/scripts/rev
 }
 ```
 
-Use only verified mappings. Optional `designWidth` scales the design uniformly before `designBox` crops it. Regions use aligned `[left, top, right, bottom]` coordinates. Override any mapping per target. Renders stay at native size. `.0.png` shows the whole view, numbered crops keep all columns in input order. `index.json` binds inputs by hash. Compare against capture evidence and inspect the images. Appearance and coverage remain reviewer judgments.
+For targets without a visual reference, omit `design` and supply one or more `renders`. Design scaling and cropping apply only to an original image. Use only verified mappings. Optional `designWidth` scales the design uniformly before `designBox` crops it. Regions use aligned `[left, top, right, bottom]` coordinates. Override any mapping per target. Renders stay at native size. `.0.png` shows the whole view, numbered crops keep all columns in input order. `index.json` binds inputs by hash. Compare against capture evidence and inspect the images. Appearance and coverage remain reviewer judgments.
 
 ## Self-tests
 

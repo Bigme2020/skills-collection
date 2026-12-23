@@ -7,9 +7,8 @@ Extension to [`SKILL.md`](SKILL.md) for frontend work with UI changes. Use it wh
 Split the work into **UI tickets** and **Logic tickets** so UI completes and receives user approval before logic begins:
 
 - **UI**: one page, route, or component and its related variants. Record the confirmed design basis:
-  - With a Lanhu reference: include the reference and target artboard(s). If Lanhu fidelity is required but the reference is missing, report the missing input instead of silently downgrading to text-based implementation.
-  - Without a Lanhu reference: record the written requirements, applicable reference pages or screenshots, and existing UI constraints.
-  - In both cases, include reproducible fixed data or preview states, visible requirements, and verifiable UI acceptance criteria. Preserve existing behavior; leave new business behavior to logic tickets.
+  - Record the source for each target (Lanhu artboard, Figma node, screenshot/wireframe or written requirements alone), its state, applicable links or images and existing UI constraints. Flag any missing required reference. For text alone, record the chosen direction or leave the decision open for `ui-implement`.
+  - For every source, include reproducible fixed data or preview states, visible requirements, and verifiable UI acceptance criteria. Preserve existing behavior; leave new business behavior to logic tickets.
 - **Logic**: slice exactly like the base workflow in `SKILL.md` — tracer-bullet vertical slices of end-to-end observable behavior on top of the completed UI (wiring data, state, interactions, APIs, and tests together per user flow), prefactoring first, and expand–contract for wide refactors (such as shared hooks, contexts, or SDKs). State the observable behavior and agreed **testing seams** in each logic ticket.
 - **Shared UI ownership**: identify shared UI components first and give each shared implementation one owner. Other UI tickets depend on that owner instead of concurrently changing the same component.
 
@@ -26,8 +25,7 @@ Split the work into **UI tickets** and **Logic tickets** so UI completes and rec
 - When quizzing the user (Step 4 of `SKILL.md`), also show each ticket's `Type` (`UI` | `Logic`) and confirm UI/logic boundaries plus any missing design or preview decisions.
 - When publishing to an issue tracker (Step 5 of `SKILL.md`), apply existing type labels alongside `ready-for-agent` when available.
 - Keep each ticket independently demoable or verifiable within its own phase:
-  - Lanhu-referenced UI tickets follow `lanhu-ui-implement` visual checks and budget-exhaustion delivery rules.
-  - Non-Lanhu UI tickets validate against written requirements, existing UI, and project standards with local browser verification and screenshots (no Lanhu artboard diff required).
+  - All browser UI tickets follow `ui-implement` for source selection, visual checks, independent review and delivery. Require fidelity comparisons only where supported by the reference.
   - Final UI approval belongs to the user in both paths.
 - Keep the parent issue's title, body, and status untouched.
 
@@ -49,8 +47,8 @@ Use this body in place of the base templates. Keep `Parent` for a spec file or w
 
 ## UI evidence and preview (UI tickets only)
 
-- 设计依据：<蓝湖还原 | 文字要求与现有 UI；引用已确认的要求及适用的参考页面或截图>
-- 蓝湖引用与目标画板（蓝湖还原时必填）：<references>
+- 设计依据：<蓝湖 | Figma | 截图或原型图 | 无视觉参考>
+- 目标与状态：<画板、节点、图片及对应链接，或文字要求和已选或待确认的设计方向>
 - Page or component and variants: <targets>
 - Fixed data or reproducible preview state: <contract>
 
