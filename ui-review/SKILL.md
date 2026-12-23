@@ -18,7 +18,7 @@ Use the configured `reviewer` agent with a fresh context. Provide the scope, sou
 - Project fit: supported environments, component contracts, and conventions.
 - Correctness: structure, styles, assets, and presentation behavior.
 - Impact: unintended effects on shared code and existing consumers.
-- Visual acceptance, when in scope: assess whole-page and regional captures against the agreed requirements and project conventions. Compare matching original designs for fidelity where available. For wireframes, judge structure and specified behavior. Check content, layout, typography, assets and boundaries in every case.
+- Visual acceptance, when in scope: assess whole-page and regional captures against the acceptance criteria and project conventions. Check content, layout, typography, assets and boundaries. Verify each required comparison against its supporting evidence and report any unsupported claims.
 
 The reviewer reuses applicable evidence and investigates concrete uncertainties. Findings identify actionable defects with a source location or visual region, triggering condition, consequence, and supporting design requirement or technical basis. Its task is read-only review, not dispatching further reviews.
 
