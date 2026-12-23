@@ -4,6 +4,7 @@ import { mkdtempSync, writeFileSync, existsSync, rmSync, readFileSync, mkdirSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const moduleUrl = new URL('./ui-evidence.mjs', import.meta.url).href;
 
@@ -66,6 +67,10 @@ test('Source identity: explicit scope includes ignored inputs, excludes unrelate
   }
 });
 
+const png = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGNkaGhgYGBgYgADAAuqAQTkKlkHAAAAAElFTkSuQmCC';
+const otherPng = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFElEQVR4nGP8f52BgYGBCUQwMAAAFzEB2pKCXKgAAAAASUVORK5CYII=';
+const screenshotSha256 = createHash('sha256').update(Buffer.from(png, 'base64')).digest('hex');
+
 test('CLI source binding: unrelated changes remain valid; changed or missing inputs retain failure manifests', () => {
   const directory = mkdtempSync(join(tmpdir(), 'source-manifest-'));
   const bin = join(directory, 'bin');
@@ -77,33 +82,102 @@ test('CLI source binding: unrelated changes remain valid; changed or missing inp
     const fs = require('node:fs');
     if (process.env.CHANGE_INPUT === 'remove') fs.unlinkSync('page.html');
     else fs.writeFileSync(process.env.CHANGE_INPUT === 'change' ? 'page.html' : 'noise.txt', 'changed');
-    console.log(JSON.stringify({ok:true,records:[],visualVerdict:'pending'}));
+    const script = fs.readFileSync(process.argv.at(-1).slice('--filename='.length), 'utf8');
+    const screenshot = JSON.parse(/"path":("[^"]+[.]png")/.exec(script)[1]);
+    fs.writeFileSync(screenshot, Buffer.from('${png}', 'base64'));
+    console.log(JSON.stringify({ok:true,records:[{id:'main',ok:true,screenshot,screenshotSha256:'${screenshotSha256}'}],visualVerdict:'pending'}));
   `,
     { mode: 0o755 },
   );
   const config = join(directory, 'plan.json');
+  const hooks = join(directory, 'hooks.js');
+  writeFileSync(hooks, '() => ({})\n');
   writeFileSync(
     config,
     JSON.stringify({
       sourceFiles: ['page.html'],
-      targets: [{ id: 'main', ready: 'main', resourceRoot: 'main' }],
+      contextOptions: {},
+      targets: [{ id: 'main', url: 'https://example.test/', ready: 'main', resourceRoot: 'main' }],
     }),
   );
   try {
     for (const change of ['unrelated', 'change', 'remove']) {
       writeFileSync(join(directory, 'page.html'), 'first');
       const out = join(directory, change);
-      const result = spawnSync(process.execPath, [new URL(moduleUrl).pathname, config, 'fixture', out], {
+      const args = [new URL(moduleUrl).pathname, config, 'fixture', out];
+      const options = {
         cwd: directory,
         encoding: 'utf8',
         env: { ...process.env, PATH: bin, CHANGE_INPUT: change },
-      });
+      };
+      const result = spawnSync(process.execPath, args, options);
       assert.equal(result.status, change === 'unrelated' ? 0 : 1, result.stderr);
       const manifest = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
       assert.equal(manifest.sourceUnchanged, change === 'unrelated');
       assert.equal(manifest.servedRevision, 'unverified');
       if (change === 'remove') assert.ok(manifest.sourceAfterError);
+      if (change === 'unrelated') {
+        const original = readFileSync(join(out, 'manifest.json'), 'utf8');
+        const supplement = spawnSync(process.execPath, [...args, '--scene', 'main', '--hooks', hooks], options);
+        assert.equal(supplement.status, 0, supplement.stderr);
+        const { manifest: nextPath } = JSON.parse(supplement.stdout);
+        assert.match(nextPath, /\/batch-[^/]+\/manifest\.json$/);
+        assert.equal(readFileSync(join(out, 'manifest.json'), 'utf8'), original);
+        const next = JSON.parse(readFileSync(nextPath, 'utf8'));
+        assert.deepEqual(next.scope.selectedScenes, ['main']);
+        assert.equal(next.inputs.plan.sha256, manifest.inputs.plan.sha256);
+        assert.equal(next.inputs.hooks.sha256, createHash('sha256').update(readFileSync(hooks)).digest('hex'));
+      }
     }
+  } finally {
+    rmSync(directory, { recursive: true });
+  }
+});
+
+test('Only intact files matching the original screenshot digest count as completed', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'artifact-manifest-'));
+  const bin = join(directory, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(directory, 'page.html'), 'fixture');
+  const ids = ['missing', 'truncated', 'valid', 'replaced', 'unbound', 'corrupt'];
+  const config = join(directory, 'plan.json');
+  writeFileSync(config, JSON.stringify({
+    sourceFiles: ['page.html'],
+    defaults: { ready: 'main', resourceRoot: 'main' },
+    targets: ids.map((id) => ({ id })),
+  }));
+  writeFileSync(join(bin, 'playwright-cli'), `#!${process.execPath}
+    const fs = require('node:fs');
+    const script = fs.readFileSync(process.argv.at(-1).slice('--filename='.length), 'utf8');
+    const images = [...script.matchAll(/"path":("[^"]+[.]png")/g)].map(([, path]) => JSON.parse(path));
+    const png = Buffer.from('${png}', 'base64');
+    fs.writeFileSync(images[1], png.subarray(0, -1));
+    fs.writeFileSync(images[2], png);
+    fs.writeFileSync(images[3], Buffer.from('${otherPng}', 'base64'));
+    fs.writeFileSync(images[4], png);
+    png[44] ^= 1;
+    fs.writeFileSync(images[5], png);
+    console.log(JSON.stringify({ok:true,records:${JSON.stringify(ids)}.map((id, i) => ({
+      id,ok:true,screenshot:images[i],screenshotSha256:id === 'unbound' ? undefined : '${screenshotSha256}'
+    }))}));
+  `, { mode: 0o755 });
+  try {
+    const out = join(directory, 'out');
+    const result = spawnSync(process.execPath, [new URL(moduleUrl).pathname, config, 'fixture', out], {
+      cwd: directory,
+      encoding: 'utf8',
+      env: { ...process.env, PATH: bin },
+    });
+    assert.equal(result.status, 1, result.stderr);
+    const manifest = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8'));
+    assert.equal(manifest.ok, false);
+    assert.deepEqual(manifest.records.map(({ id, phase, ok }) => [id, phase ?? null, ok]), [
+      ['missing', 'artifact', false], ['truncated', 'artifact', false], ['valid', null, true],
+      ['replaced', 'artifact', false], ['unbound', 'artifact', false], ['corrupt', 'artifact', false],
+    ]);
+    assert.deepEqual(JSON.parse(result.stdout).scope.completedPoints, ['valid']);
+    assert.equal(manifest.records[2].image.width, 2);
+    assert.ok(existsSync(join(out, 'capture.stdout.log')));
   } finally {
     rmSync(directory, { recursive: true });
   }
@@ -126,7 +200,8 @@ test('CLI preflight needs no Git or session; ordinary capture checks coverage be
         resourceRoot: 'body',
         measurements: { footer: 'footer' },
       },
-      targets: [{ id: 'single', boundaryProbe: false }],
+      contextOptions: {},
+      targets: [{ id: 'single', url: 'https://example.test/', boundaryProbe: false }],
       coverage: {
         single: { boundaryProbe: false, measurements: { footer: 'footer' } },
       },
@@ -134,7 +209,17 @@ test('CLI preflight needs no Git or session; ordinary capture checks coverage be
     writeFileSync(config, JSON.stringify(plan));
     const good = run('--inspect', config);
     assert.equal(good.status, 0, good.stderr);
-    assert.equal(JSON.parse(good.stdout).targets[0].boundaryProbe, false);
+    const selected = run('--inspect', config, '--scene', 'single', '--hooks', 'missing.js');
+    assert.equal(selected.status, 0, selected.stderr);
+    assert.deepEqual(JSON.parse(selected.stdout).scope.selectedScenes, ['single']);
+    for (const scene of ['unknown', '', 'single-start']) {
+      const bad = run(config, 'nonexistent', join(directory, 'out'), '--scene', scene);
+      assert.equal(bad.status, 1);
+      assert.match(bad.stderr, /Unknown scene/);
+    }
+    const duplicate = run('--inspect', config, '--scene', 'single', '--scene', 'single');
+    assert.equal(duplicate.status, 1);
+    assert.match(duplicate.stderr, /duplicate IDs/);
     plan.targets[0].boundaryProbe = true;
     writeFileSync(config, JSON.stringify(plan));
     for (const args of [

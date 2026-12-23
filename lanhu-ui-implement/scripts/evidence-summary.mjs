@@ -13,11 +13,22 @@ export function summarize(result) {
     ok: result.ok,
     targets: result.records.length,
     screenshots: result.records.filter((record) => record.screenshot).length,
+    ...(result.scope && {
+      scope: {
+        ...result.scope,
+        completedPoints: result.records.filter((record) => record.ok && record.screenshot).map(({ id }) => id),
+      },
+    }),
+    ...(result.batchFailures?.length && { batchFailures: result.batchFailures }),
     failures: result.records
       .filter((record) => !record.ok)
-      .map(({ id, error, checks }) => ({
+      .map(({ id, sceneId, phase, error, cleanupError, artifactError, checks }) => ({
         id,
+        sceneId,
+        phase,
         error,
+        cleanupError,
+        artifactError,
         checks: checks?.filter((check) => !check.ok),
       })),
     timingsMs,

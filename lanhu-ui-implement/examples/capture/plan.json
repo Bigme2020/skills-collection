@@ -1,0 +1,27 @@
+{
+  "sourceFiles": ["plan.json", "hooks.js"],
+  "contextOptions": { "viewport": { "width": 375, "height": 768 } },
+  "defaults": {
+    "url": "https://capture-fixture.test/preview",
+    "viewport": { "width": 375, "height": 768 },
+    "ready": "main[data-ready]",
+    "resourceRoot": "main"
+  },
+  "targets": [
+    {
+      "id": "light",
+      "colorScheme": "light",
+      "label": "Light fixture",
+      "steps": [
+        { "id": "initial" },
+        { "id": "details", "ready": "dialog[open]" }
+      ]
+    },
+    {
+      "id": "short-dark",
+      "colorScheme": "dark",
+      "viewport": { "width": 320, "height": 568 },
+      "label": "Dark fixture"
+    }
+  ]
+}

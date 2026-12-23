@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
@@ -9,6 +9,7 @@ import { captureUI, inspectPlan } from './capture-ui.mjs';
 
 // Use only the calling project's existing Playwright; never install, download, or relink dependencies.
 const { chromium } = createRequire(resolve('package.json'))('@playwright/test');
+const executablePath = process.env.CAPTURE_TEST_CHROMIUM;
 test('Static preflight shares merge rules and catches coverage adaptation errors without page access', async () => {
   const plan = {
     defaults: {
@@ -157,13 +158,14 @@ test('Generic capture: layouts, resources, scrolling, and failure evidence', asy
       res.writeHead(404);
       res.end();
     } else {
+      if (req.url === '/gone') res.statusCode = 404;
       res.setHeader('content-type', 'text/html');
       res.end(fixture);
     }
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const url = `http://127.0.0.1:${server.address().port}`; // Independent synthetic fixture; never accesses project pages.
-  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  const browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : { channel: 'chrome' }) });
   const context = await browser.newContext({
     isMobile: true,
     hasTouch: true,
@@ -182,6 +184,36 @@ test('Generic capture: layouts, resources, scrolling, and failure evidence', asy
     ...extra,
   });
   try {
+    await t.test('Each step checks the declared desktop context even without scene overrides', async () => {
+      const targets = ['resize', 'theme'].map((id) => target(id, {
+        steps: ['first', 'changed'].map((step) => ({ id: step, screenshot: { path: join(directory, `${id}-${step}.png`) } })),
+      }));
+      targets.push(target('independent'));
+      const result = await captureUI(page, {
+        contextOptions: { viewport: { width: 1133, height: 677 }, colorScheme: 'light' }, targets,
+      }, async (current, point) => {
+        if (point.id === 'resize-changed') await current.setViewportSize({ width: 521, height: 614 });
+        if (point.id === 'theme-changed') await current.emulateMedia({ colorScheme: 'dark' });
+      });
+      assert.deepEqual(result.records.map((r) => r.ok), [true, false, true, false, true]);
+      assert.match(result.records[1].error, /Viewport/);
+      assert.match(result.records[3].error, /Color scheme/);
+      for (const index of [1, 3]) assert.equal(result.records[index].screenshot, null);
+    });
+    await t.test('Scheme is checked per scene and reset even after a failed point', async () => {
+      const dark = () => page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches);
+      const initial = await dark();
+      const targets = ['light', 'dark'].map((colorScheme) => target(colorScheme, { colorScheme }));
+      const result = await captureUI(page, { targets });
+      assert.equal(result.ok, true);
+      assert.deepEqual(result.records.map((r) => r.actual.colorScheme), ['light', 'dark']);
+      assert.equal(await dark(), initial);
+      const failed = await captureUI(page, { targets: [targets[0]] }, () => page.emulateMedia({ colorScheme: 'dark' }));
+      assert.match(failed.records[0].error, /Color scheme/);
+      assert.equal(failed.records[0].screenshot, null);
+      assert.equal(await dark(), initial);
+      await assert.rejects(inspectPlan({ targets: [target('bad', { colorScheme: 'blue' })] }), /colorScheme/);
+    });
     await t.test(
       'Mobile context, resources, mixed equal heights, and top alignment pass; animation injection is removed',
       async () => {
@@ -283,6 +315,161 @@ test('Generic capture: layouts, resources, scrolling, and failure evidence', asy
         }
       },
     );
+    await t.test('Replay preflight rejects missing URLs and resize rejects a native viewport', async () => {
+      const explicit = target('first');
+      const implicit = target('second', { url: undefined });
+      await assert.rejects(inspectPlan({ contextOptions: {}, targets: [explicit, implicit] }, ['second']), /second.*explicit.*url/i);
+      await assert.rejects(inspectPlan({ contextOptions: {}, targets: [target('relative', { url: '/fixture' })] }), /contextOptions.baseURL/);
+      assert.equal((await inspectPlan({ contextOptions: { baseURL: url }, targets: [target('relative', { url: '/fixture' })] })).ok, true);
+      const resized = target('fixed', { viewport: { width: 320, height: 568 } });
+      await assert.rejects(inspectPlan({ contextOptions: { viewport: null }, targets: [resized, explicit] }), /fixed.*viewport/i);
+      await assert.rejects(inspectPlan({ targets: [explicit] }, ['first']), /contextOptions/);
+      const native = await browser.newPage({ viewport: null });
+      try {
+        const result = await captureUI(native, { targets: [resized, explicit] });
+        assert.equal(result.ok, false);
+        assert.deepEqual(result.records, []);
+        assert.match(result.batchFailures[0].error, /fixed.*viewport/i);
+        assert.equal(native.viewportSize(), null);
+      } finally {
+        await native.close();
+      }
+    });
+    await t.test('An HTTP error document cannot satisfy readiness or block independent scenes', async () => {
+      const result = await captureUI(page, { targets: [
+        target('http-error', {
+          url: `${url}/gone`,
+          steps: [
+            { id: 'initial', screenshot: { path: join(directory, 'http-initial.png') } },
+            { id: 'reuse', screenshot: { path: join(directory, 'http-reuse.png') } },
+          ],
+        }),
+        target('healthy'),
+      ] });
+      assert.equal(result.ok, false);
+      assert.deepEqual(result.records.map(({ phase, ok }) => [phase, ok]), [
+        ['navigation', false], ['dependency', false], [undefined, true],
+      ]);
+      assert.deepEqual(result.records[0].navigation, { status: 404, url: `${url}/gone` });
+      assert.equal(result.records[0].screenshot, null);
+    });
+    await t.test('Replay starts from the same declared browser settings and discards site storage', async () => {
+      const replay = {
+        contextOptions: { viewport: { width: 390, height: 660 }, colorScheme: 'light' },
+        targets: [
+          target('trial', { viewport: { width: 320, height: 568 }, colorScheme: 'dark' }),
+          target('supplement'),
+        ],
+      };
+      const trial = await captureUI(page, replay, {
+        scenes: ['trial'],
+        prepare: (current) => current.evaluate(() => {
+          localStorage.setItem('fixtureMode', 'trial');
+          sessionStorage.setItem('fixtureMode', 'trial');
+          document.cookie = 'fixtureMode=trial';
+        }),
+      });
+      assert.equal(trial.ok, true);
+      const createHooks = () => {
+        let visited = false;
+        return {
+          async prepare(current, point) {
+            assert.equal(visited, false, 'hook factory state leaked between scenes');
+            visited = true;
+            if (point.id === 'trial') {
+              await current.evaluate(() => {
+                localStorage.setItem('fixtureMode', 'trial');
+                sessionStorage.setItem('fixtureMode', 'trial');
+                document.cookie = 'fixtureMode=trial';
+              });
+            } else {
+              const storage = await current.evaluate(() => [localStorage.getItem('fixtureMode'), sessionStorage.getItem('fixtureMode'), document.cookie]);
+              assert.deepEqual(storage, [null, null, '']);
+            }
+          },
+        };
+      };
+      const supplement = await captureUI(page, replay, { scenes: ['supplement'], createHooks });
+      assert.equal(supplement.ok, true, supplement.records[0]?.error);
+      const supplementImage = readFileSync(supplement.records[0].screenshot);
+      const full = await captureUI(page, replay, { createHooks });
+      assert.equal(full.ok, true);
+      assert.deepEqual(readFileSync(full.records[1].screenshot), supplementImage);
+      assert.deepEqual(supplement.records[0].actual, full.records[1].actual);
+      assert.deepEqual(supplement.records[0].actual.viewport, { width: 390, height: 660 });
+    });
+    await t.test('Scene selection preserves step state and cleans up mocks after both success and setup failure', async () => {
+      const plan = {
+        contextOptions: { isMobile: true, hasTouch: true, viewport: { width: 360, height: 640 } },
+        targets: [
+          target('modal', {
+            viewport: { width: 320, height: 568 },
+            steps: [
+              { id: 'load', screenshot: { path: join(directory, 'load.png') } },
+              { id: 'open', ready: 'dialog[open]', screenshot: { path: join(directory, 'open.png') } },
+            ],
+          }),
+          target('after'),
+        ],
+      };
+      const calls = [];
+      const routeUrl = `${url}/`;
+      let data;
+      const setup = async (current, batch) => {
+        calls.push('setup');
+        await batch.route(routeUrl, (route) => route.fulfill({
+          contentType: 'text/html',
+          body: `<main><p>${data}</p><button onclick="document.querySelector('dialog').showModal()">Open</button><dialog>Details</dialog></main>`,
+        }));
+        batch.onCleanup(() => calls.push('cleanup'));
+      };
+      const options = {
+        scenes: ['modal'],
+        setup,
+        beforeNavigate(current, point) {
+          calls.push(point.sceneId);
+          data = 'first navigation';
+        },
+        async prepare(current, point) {
+          calls.push(point.id);
+          assert.equal(await current.locator('p').textContent(), 'first navigation');
+          if (point.reuse) await current.getByRole('button', { name: 'Open' }).click();
+        },
+      };
+      const originalViewport = page.viewportSize();
+      const result = await captureUI(page, plan, options);
+      assert.equal(result.ok, true);
+      assert.deepEqual(result.scope.plannedScenes, ['modal', 'after']);
+      assert.deepEqual(result.scope.selectedPoints, ['modal-load', 'modal-open']);
+      assert.equal(result.scope.allScenesSelected, false);
+      assert.deepEqual(calls, ['setup', 'modal', 'modal-load', 'modal-open', 'cleanup']);
+      assert.ok(result.records.every(({ actual }) => actual.viewport.height === 568));
+      assert.deepEqual(page.viewportSize(), originalViewport);
+      assert.equal(await page.locator('dialog[open]').count(), 0);
+      const setupFailure = await captureUI(page, plan, {
+        ...options,
+        async setup(current, batch) {
+          await setup(current, batch);
+          throw new Error('fixture setup failed');
+        },
+      });
+      assert.deepEqual(setupFailure.batchFailures, [{ sceneId: 'modal', phase: 'setup', error: 'fixture setup failed' }]);
+      assert.deepEqual(setupFailure.records, []);
+      await page.reload();
+      assert.equal(await page.locator('dialog').count(), 0);
+      const failed = await captureUI(page, plan, {
+        scenes: ['after', 'modal'],
+        beforeNavigate(current, point) {
+          if (point.sceneId === 'modal') throw new Error('fixture data failed');
+        },
+      });
+      assert.deepEqual(failed.scope.selectedScenes, ['modal', 'after']);
+      assert.deepEqual(failed.records.map(({ id, phase, ok }) => [id, phase, ok]), [
+        ['modal-load', 'beforeNavigate', false],
+        ['modal-open', 'dependency', false],
+        ['after', undefined, true],
+      ]);
+    });
     await t.test('Multiple resource roots and explicit element cropping reuse one capture function', async () => {
       const result = await captureUI(page, {
         targets: [
@@ -405,6 +592,7 @@ test('Generic capture: layouts, resources, scrolling, and failure evidence', asy
       });
       assert.equal(result.ok, false);
       assert.equal(result.records[0].resources.failed.length, 1);
+      assert.equal(result.records[0].phase, 'resources');
       assert.equal(result.records[0].screenshot, null);
     });
     await t.test('Readiness timeout, zero matches, and incorrect DPR cannot pass', async () => {

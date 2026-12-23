@@ -6,7 +6,7 @@ Read before the first capture. Use the finalized [page contract](./page-contract
 
 Repair confirmed implementation differences until required coverage is complete, fixes are verified, and remaining differences are evidenced rendering-environment effects or explicitly accepted deviations. Consider cumulative effects across typography, spacing, and alignment as well as individual discrepancies. Normal-size views establish perceived impact; magnification helps diagnose causes.
 
-Group fixes by supported cause and compatible scope, preserving correct relationships. There is no default batch limit. Track batches across the page and selected variants; when user/project/runtime instructions set a finite limit, record and honor it cumulatively. Count each post-baseline rendering correction, including rollback, once per batch; initial implementation, read-only diagnosis, regression captures, and nonvisual corrections do not consume it. Reserve before editing and retain usage through interruptions or resume.
+Trace related symptoms to shared causes. Combine all evidence-supported, compatible fixes in one batch, including independent causes across regions. Split when a change could affect another diagnosis, correction, or its verification. Preserve correct relationships. There is no default batch limit. Track batches across the page and selected variants; when user/project/runtime instructions set a finite limit, record and honor it cumulatively. Count each post-baseline rendering correction, including rollback, once per batch; initial implementation, read-only diagnosis, regression captures, and nonvisual corrections do not consume it. Reserve before editing and retain usage through interruptions or resume.
 
 Stop as incomplete when missing evidence/resources, environment failure, unresolved causes, or lack of progress prevents reliable repair. An explicit resource limit bounds execution, not the quality standard; extending it requires authorization under the instructions that set it.
 
@@ -34,7 +34,7 @@ Record each discrepancy as confirmed/pending, diagnosing, verified fixed, eviden
 
 ### 3. Finalize using the last review
 
-Extend the last valid review only for missing coverage; unaffected artboards may retain baselines. Recapture for changed/uncertain inputs or invalid/missing evidence, not a handoff milestone.
+Finish self-review as soon as coverage, acceptance, and restoration below are verified. Extend the last valid review only for missing coverage. Unaffected artboards may retain baselines. Recapture for changed/uncertain inputs or invalid/missing evidence, not a handoff milestone.
 
 1. Stabilize edits/autofixes; finish affected checks/captures through verified entry points under the main validity rule, including build/cleanup effects.
 2. Complete missing coverage below, reusing valid pressure baselines. Run needed pressure captures serially with natural state/temporary contexts where possible; keep injections local and remove promptly.
@@ -59,7 +59,7 @@ Give explicit conclusions for the quality contract's dimensions and covered regi
 
 ## Checkpoint and resume
 
-Keep `visual-loop-state.json` as the index with per-artboard records under `targets`, referencing original evidence instead of copying full outputs:
+Keep `visual-loop-state.json` as the index with per-artboard records under `targets`. Reference manifest fields and raw logs for mechanical facts such as dimensions, timings, source identity, and exit results where available. Record observations, decisions, and missing facts once. Preserve the required atomic updates and final bindings below.
 
 - Shared entry, selected targets, batch count, optional explicit limit and its authority/extensions, pending batch and affected targets.
 - Per-target contract/conditions or resolved references, sources, exclusions/dynamic ignores, images/dimensions, observations, differences, and covered regions.
