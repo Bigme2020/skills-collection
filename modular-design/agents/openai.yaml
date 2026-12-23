@@ -1,0 +1,3 @@
+interface:
+  display_name: "Modular Design"
+  short_description: "Define responsibilities, handoffs, and module interfaces"

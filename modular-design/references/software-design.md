@@ -1,9 +1,4 @@
----
-name: codebase-design
-description: Design or review module interfaces, depth, seams, and testability. Use for shared design vocabulary and focused, stack-specific design checks.
----
-
-# Codebase Design
+# Software Design
 
 Design **deep modules**: hide substantial behaviour behind an interface callers can learn and tests can exercise. In review, apply the core checks to the change and follow any matching reference triggers below.
 
@@ -22,7 +17,7 @@ Use these terms consistently when discussing architecture:
 1. **Interface burden.** What does a caller have to remember beyond the signature? Hide ordering, coordination, and error handling where the module can own them.
 2. **Deletion test.** If this layer goes away, does complexity disappear, or does it spread back to callers? Keep rules that change together in one place.
 3. **Test surface.** Test observable behaviour through the same interface callers use. Keep test-only substitution private; internal rearrangements should not break interface tests.
-4. **Seam discipline.** What actually needs to vary, and who needs to replace it? A single adapter is a signal that the seam may be hypothetical; two justified adapters, such as production and a useful test substitute, show real variation.
+4. **Seam discipline.** What actually needs to vary, and who needs to replace it? Introduce a port only when at least two adapters are needed now. A test substitute counts when it serves a concrete testing need. With one implementation, encapsulate its details directly and extract the shared interface when the second need arises.
 
 ## References
 
@@ -30,6 +25,6 @@ Load only the references whose triggers match the work at hand. Match the change
 
 | Trigger | Read |
 | --- | --- |
-| React work changes an Effect (including inside a custom Hook), derived state, state synchronization tied to a user event, or an external subscription or request lifecycle. | [React Effects](references/react-effects.md) |
-| You are deepening a cluster and need to decide how its dependencies will be substituted or tested. | [Deepening](DEEPENING.md) |
-| The user wants alternative interfaces for a chosen deepening candidate. | [Design It Twice](DESIGN-IT-TWICE.md) |
+| React work changes an Effect (including inside a custom Hook), derived state, state synchronization tied to a user event, or an external subscription or request lifecycle. | [React Effects](react-effects.md) |
+| You are deepening a cluster and need to decide how its dependencies will be substituted or tested. | [Deepening](../DEEPENING.md) |
+| The user wants alternative interfaces for a chosen deepening candidate. | [Design It Twice](../DESIGN-IT-TWICE.md) |
