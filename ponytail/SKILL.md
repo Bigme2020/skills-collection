@@ -26,6 +26,7 @@ For example, deciding where permission checks belong is a design decision. Imple
 2. Look for an existing solution that fits the module's responsibilities. Consider standard library and native features, then installed dependencies. Reuse only when it preserves the contract and dependency boundaries.
 3. Prefer straightforward code. Keep changes focused and avoid speculative options or scaffolding. Use a smaller diff as a tie-breaker between equally correct, readable, maintainable solutions.
 4. Verify the changed behaviour using the project's testing conventions and required checks. Preserve validation, error handling, security, accessibility, and necessary edge-case coverage.
+   For refactors and migrations, compare affected inputs, eligibility, outputs, copy, interactions, timing, and failure outcomes before and after. Preserve behavior outside explicitly approved changes.
 
 ## Intensity
 

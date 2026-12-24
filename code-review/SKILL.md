@@ -49,6 +49,8 @@ Determine tool availability from the declarations and actual call results. If di
 
 - Include the diff command, commit list, repo standards files, and any design checklist requested by the caller.
 - Also check unclear names or domain types, duplicated logic, and abstractions for hypothetical needs. Repo rules take precedence; skip checks already enforced by tooling.
+- For removed or weakened tests, verify equivalent behavioral coverage elsewhere or explicit retirement of the behavior.
+- For persistent data changes, check that read failures cannot trigger destructive resets and that deleting user data is authorized separately from retiring code.
 - Report only problems introduced or worsened by the diff. For each, cite the file or hunk and explain the concrete consequence. Label it a **standards violation** only if you can cite the repo rule; otherwise label it a **design suggestion**. Report each issue once. Under 400 words.
 
 #### Spec review packet

@@ -15,9 +15,10 @@ Use these terms consistently when discussing architecture:
 ## Core checks
 
 1. **Interface burden.** What does a caller have to remember beyond the signature? Hide ordering, coordination, and error handling where the module can own them.
-2. **Deletion test.** If this layer goes away, does complexity disappear, or does it spread back to callers? Keep rules that change together in one place.
+2. **Deletion test.** If this layer goes away, does complexity disappear, or does it spread back to callers? Share a rule when its callers should change together. Matching values or appearance alone are insufficient.
 3. **Test surface.** Test observable behaviour through the same interface callers use. Keep test-only substitution private; internal rearrangements should not break interface tests.
 4. **Seam discipline.** What actually needs to vary, and who needs to replace it? Introduce a port only when at least two adapters are needed now. A test substitute counts when it serves a concrete testing need. With one implementation, encapsulate its details directly and extract the shared interface when the second need arises.
+5. **State ownership.** Distinguish who can read state, write it, and end the operation. For cancellable or replaceable work, verify that only authorized completions update state. Test late successes and failures, including retries on the same item.
 
 ## References
 
