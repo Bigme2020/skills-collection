@@ -11,9 +11,11 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
 
-2. Consult `modular-design` when shaping modules, interfaces, and testing seams. Carry over agreed testing seams. For any seam still to be chosen, propose the fewest seams at the highest practical boundary, preferring existing ones, and confirm the proposal with the user.
+2. Apply `modular-design` before drafting. Trace a routine case and a relevant failure or change through the affected modules. Check who owns each decision and handles each outcome. Prefer existing boundaries where they work. Flag unresolved ownership or contract decisions as open questions.
 
-3. Write the spec using the template below. If work needs to continue in another session before alignment is complete, save the agreed decisions and open questions in the spec as a draft and return its reference. When all decisions needed for implementation are agreed, publish the spec to the project issue tracker with the `ready-for-agent` triage label and return its path or issue reference.
+3. Carry over agreed testing seams. For any seam still to be chosen, propose the fewest seams at the highest practical boundary, preferring existing ones, and confirm the proposal with the user.
+
+4. Write the spec using the template below. Scale each section to the complexity of the change. If work needs to continue in another session before alignment is complete, save the agreed decisions and open questions in the spec as a draft and return its reference. When all decisions needed for implementation are agreed, publish the spec to the project issue tracker with the `ready-for-agent` triage label and return its path or issue reference.
 
 <spec-template>
 
@@ -27,7 +29,7 @@ The solution to the problem, from the user's perspective.
 
 ## User Stories
 
-A LONG, numbered list of user stories. Each user story should be in the format of:
+Write a numbered list covering distinct user goals and meaningful edge cases. Use this format
 
 1. As an <actor>, I want a <feature>, so that <benefit>
 
@@ -35,19 +37,19 @@ A LONG, numbered list of user stories. Each user story should be in the format o
 1. As a mobile bank customer, I want to see balance on my accounts, so that I can make better informed decisions about my spending
 </user-story-example>
 
-This list of user stories should be extremely extensive and cover all aspects of the feature.
+## Modular Design
+
+### Module Boundaries & Responsibilities
+
+Identify which modules own the affected outcomes, rules, and state. Explain significant splits or merges, including what coordination they save and what dependencies they introduce. If ownership and contracts stay the same, name the existing owner and summarize the change in one sentence.
+
+### Interfaces & Interactions
+
+For changed interactions, describe what callers supply, what results they can rely on, and who handles failures. Show how the modules cooperate in the scenarios that shaped the design. Identify which rules or coordination the interface hides from callers.
 
 ## Implementation Decisions
 
-A list of implementation decisions that were made. This can include:
-
-- The modules that will be built/modified
-- The interfaces of those modules that will be modified
-- Technical clarifications from the developer
-- Architectural decisions
-- Schema changes
-- API contracts
-- Specific interactions
+Record confirmed technical choices that constrain implementation, such as schema changes, API formats, or business rule details. Refer back to module contracts where relevant. Leave other implementation details open.
 
 Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
 
@@ -55,11 +57,7 @@ Exception: if a prototype produced a snippet that encodes a decision more precis
 
 ## Testing Decisions
 
-A list of testing decisions that were made. Include:
-
-- A description of what makes a good test (only test external behavior, not implementation details)
-- Which modules will be tested
-- Prior art for the tests (i.e. similar types of tests in the codebase)
+Derive tests from user stories and module contracts. For each key behavior or failure, identify the observable result and the interface used to verify it. Explain which dependencies need substitutes and why. Point to similar tests in the codebase where available.
 
 ## Out of Scope
 
