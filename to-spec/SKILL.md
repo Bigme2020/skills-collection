@@ -5,7 +5,7 @@ description: "Write and publish a spec from confirmed decisions when grilling fi
 
 Synthesize the decisions already agreed in the conversation and grounded in the codebase. If resuming from a draft spec, update it in place and carry forward the decisions that still apply.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+Use the workflow specified by the user or documented in the project's guidance, documentation index, and linked files. If the publishing destination or a required label mapping is missing, keep the draft in the conversation and tell the user to run `/setup-matt-pocock-skills` before publishing.
 
 ## Process
 
@@ -15,7 +15,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 3. Carry over agreed testing seams. For any seam still to be chosen, propose the fewest seams at the highest practical boundary, preferring existing ones, and confirm the proposal with the user.
 
-4. Write the spec using the template below. Scale each section to the complexity of the change. If work needs to continue in another session before alignment is complete, save the agreed decisions and open questions in the spec as a draft and return its reference. When all decisions needed for implementation are agreed, publish the spec to the project issue tracker with the `ready-for-agent` triage label and return its path or issue reference.
+4. Write the spec using the template below. Scale each section to the complexity of the change. If work needs to continue in another session before alignment is complete, save the agreed decisions and open questions in the spec as a draft and return its reference. When all decisions needed for implementation are agreed, deliver the spec through the chosen workflow and return the resulting reference if available.
 
 <spec-template>
 

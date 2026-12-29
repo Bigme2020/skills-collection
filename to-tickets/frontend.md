@@ -22,7 +22,7 @@ Split the work into **UI tickets** and **Logic tickets** so UI completes and rec
 ## Review and publishing additions
 
 - When quizzing the user (Step 4 of `SKILL.md`), also show each ticket's `Type` (`UI` | `Logic`) and confirm UI/logic boundaries. Ask about open decisions only when they affect scope, dependencies, preview states or acceptance criteria.
-- When publishing to an issue tracker (Step 5 of `SKILL.md`), apply existing type labels alongside `ready-for-agent` when available.
+- At Step 5, use the project's existing type labels if its workflow calls for them.
 - Keep each ticket independently demoable or verifiable within its own phase.
 - Keep the parent issue's title, body, and status untouched.
 
