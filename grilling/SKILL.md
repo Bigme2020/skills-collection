@@ -30,4 +30,4 @@ Word each question so "yes" accepts your recommended answer.
 
 When you ask questions, wait for the answers and update the tree before the next round.
 
-Finish when key assumptions have been tested, consequential decisions are settled, and remaining details have safe defaults. This can happen before the first question. Summarize the conclusion briefly. Wait for the user's confirmation before acting on the plan.
+Finish when key assumptions have been tested, consequential decisions are settled, and remaining details have safe defaults. This can happen before the first question. Summarize the conclusion briefly. Keep the full tree available for follow-up. Before a context reset or session handoff, save the current decisions, conditions, exceptions, dependencies, rationale and unresolved questions in the handoff notes. Wait for the user's confirmation before acting on the plan.
